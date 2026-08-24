@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মাদরাসা ব্যবস্থাপনা | ছাত্রী তথ্য ও ফি ব্যবস্থাপনা সিস্টেম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2b24;
+    --paper:#f7f4ec;
+    --paper-2:#ffffff;
+    --green-900:#0e3d2e;
+    --green-700:#155c44;
+    --green-500:#1f7a5c;
+    --gold:#b8860b;
+    --gold-light:#e8c66b;
+    --line:#e2ddcb;
+    --red:#9b2c2c;
+    --red-bg:#fbeaea;
+    --muted:#6b7568;
+    --radius:10px;
+    --shadow:0 2px 10px rgba(14,61,46,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;}
+  html,body{
+    font-family:'Hind Siliguri', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  h1,h2,h3,.brand-title{font-family:'Amiri','Hind Siliguri',serif;}
+  a{color:inherit;}
+
+  /* ---------- Layout shell ---------- */
+  .app{display:flex; min-height:100vh;}
+  .sidebar{
+    width:250px; flex-shrink:0;
+    background:var(--green-900);
+    color:#f2ede0;
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{
+    padding:22px 20px 16px; border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .brand-title{font-size:22px; font-weight:700; color:#f2ede0; margin:0 0 4px;}
+  .brand-sub{font-size:12.5px; color:var(--gold-light); letter-spacing:.3px;}
+  nav.menu{padding:14px 10px; flex:1; overflow-y:auto;}
+  .menu button{
+    display:flex; align-items:center; gap:10px; width:100%;
+    background:transparent; border:0; color:#e8e4d6; text-align:right;
+    font-family:inherit; font-size:15px; padding:11px 14px; border-radius:8px;
+    cursor:pointer; margin-bottom:4px; transition:background .15s;
+  }
+  .menu button:hover{background:rgba(255,255,255,0.08);}
+  .menu button.active{background:var(--gold); color:#1b2b24; font-weight:600;}
+  .menu .icon{font-size:17px; width:20px; text-align:center;}
+  .sidebar-foot{padding:14px 18px; font-size:11.5px; color:#9fb3a8; border-top:1px solid rgba(255,255,255,0.1);}
+
+  .main{flex:1; min-width:0;}
+  header.topbar{
+    background:var(--paper-2); border-bottom:1px solid var(--line);
+    padding:16px 26px; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:5;
+  }
+  header.topbar h2{margin:0; font-size:20px; color:var(--green-900);}
+  header.topbar .date{font-size:13px; color:var(--muted);}
+  .content{padding:22px 26px 60px;}
+
+  /* ---------- Cards / grid ---------- */
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:22px;}
+  .stat-card{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow); border-top:3px solid var(--green-500);
+  }
+  .stat-card.gold{border-top-color:var(--gold);}
+  .stat-card.red{border-top-color:var(--red);}
+  .stat-card .label{font-size:12.5px; color:var(--muted); margin-bottom:6px;}
+  .stat-card .value{font-size:23px; font-weight:700; color:var(--green-900);}
+
+  .card{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .card h3{margin-top:0; color:var(--green-900); font-size:17px; border-bottom:2px solid var(--gold-light); padding-bottom:10px;}
+
+  /* ---------- Forms ---------- */
+  .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  label{display:block; font-size:13px; color:var(--green-900); font-weight:600; margin-bottom:5px;}
+  input,select,textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    font-family:inherit; font-size:14.5px; background:#fdfcf8; color:var(--ink);
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-500); outline-offset:1px;}
+  .field{margin-bottom:0;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; border:0; border-radius:7px;
+    padding:10px 18px; font-family:inherit; font-size:14.5px; font-weight:600; cursor:pointer;
+    transition:filter .15s;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn-primary{background:var(--green-700); color:#fff;}
+  .btn-gold{background:var(--gold); color:#1b2b24;}
+  .btn-outline{background:transparent; border:1px solid var(--green-700); color:var(--green-700);}
+  .btn-danger{background:var(--red); color:#fff;}
+  .btn-sm{padding:6px 12px; font-size:13px;}
+  .actions-row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+
+  /* ---------- Table ---------- */
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  thead th{
+    background:var(--green-900); color:#f2ede0; text-align:right; padding:10px 12px;
+    font-weight:600; font-size:13px; position:sticky; top:0;
+  }
+  tbody td{padding:9px 12px; border-bottom:1px solid var(--line);}
+  tbody tr:hover{background:#f4f1e6;}
+  .table-wrap{overflow-x:auto; border-radius:8px; border:1px solid var(--line);}
+  .pill{display:inline-block; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600;}
+  .pill.due{background:var(--red-bg); color:var(--red);}
+  .pill.paid{background:#e6f4ee; color:var(--green-700);}
+  .search-row{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .search-row input,.search-row select{width:auto; min-width:160px; flex:1;}
+
+  .empty{text-align:center; padding:40px 10px; color:var(--muted);}
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--green-900); color:#fff; padding:12px 22px; border-radius:8px;
+    font-size:14px; box-shadow:0 4px 16px rgba(0,0,0,0.25); z-index:50; display:none;
+  }
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,20,15,0.5); display:none;
+    align-items:center; justify-content:center; z-index:60; padding:16px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{background:#fff; border-radius:10px; max-width:480px; width:100%; padding:22px; max-height:85vh; overflow-y:auto;}
+  .modal h3{margin-top:0; color:var(--green-900);}
+  .close-x{float:left; background:none; border:0; font-size:20px; cursor:pointer; color:var(--muted);}
+
+  .badge-count{background:var(--gold); color:#1b2b24; font-size:11px; padding:1px 7px; border-radius:10px; margin-right:auto;}
+
+  footer.appfoot{text-align:center; font-size:12px; color:var(--muted); padding:18px;}
+
+  @media(max-width:820px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%; height:auto; position:relative; flex-direction:row; overflow-x:auto;}
+    .brand{display:none;}
+    nav.menu{display:flex; padding:8px; gap:4px;}
+    .menu button{flex-direction:column; font-size:11px; padding:8px 10px; white-space:nowrap;}
+    .sidebar-foot{display:none;}
+    .content{padding:16px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">🕌 মাদরাসা প্যানেল</div>
+      <div class="brand-sub">ছাত্রী তথ্য ও ফি ব্যবস্থাপনা</div>
+    </div>
+    <nav class="menu" id="menu">
+      <button data-tab="dashboard" class="active"><span class="icon">📊</span> ড্যাশবোর্ড</button>
+      <button data-tab="students"><span class="icon">👩‍🎓</span> ছাত্রী তালিকা</button>
+      <button data-tab="register"><span class="icon">📝</span> নতুন নিবন্ধন</button>
+      <button data-tab="fees"><span class="icon">💵</span> ফি ও পেমেন্ট</button>
+      <button data-tab="electricity"><span class="icon">💡</span> বিদ্যুৎ বিল</button>
+      <button data-tab="backup"><span class="icon">💾</span> ব্যাকআপ / রিস্টোর</button>
+    </nav>
+    <div class="sidebar-foot">ডেটা আপনার ব্রাউজারে সংরক্ষিত হয়।<br>নিয়মিত ব্যাকআপ নিন।</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="pageTitle">ড্যাশবোর্ড</h2>
+      <div class="date" id="todayDate"></div>
+    </header>
+    <div class="content" id="content"></div>
+    <footer class="appfoot">মাদরাসা ব্যবস্থাপনা সিস্টেম — সম্পূর্ণ ফ্রি, GitHub Pages এ হোস্টেড</footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script>
+/* ============ ডেটা স্তর (localStorage) ============ */
+const DB_KEY = "madrasa_db_v1";
+function loadDB(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(raw) return JSON.parse(raw);
+  return { students: [], payments: [], electricity: [], seq: { student:1, payment:1, elec:1 } };
+}
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+let DB = loadDB();
+
+function nextId(kind){
+  const id = DB.seq[kind]++;
+  saveDB();
+  return id;
+}
+function fmtMoney(n){ return (Number(n)||0).toLocaleString('bn-BD') + ' টাকা'; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>{ t.style.display='none'; }, 2200);
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+function openModal(html){
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+document.getElementById('modalOverlay').addEventListener('click', e=>{
+  if(e.target.id==='modalOverlay') closeModal();
+});
+
+const BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const todayISO = ()=> new Date().toISOString().slice(0,10);
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('bn-BD', {year:'numeric', month:'long', day:'numeric'});
+
+/* ============ নেভিগেশন ============ */
+const TITLES = {
+  dashboard:"ড্যাশবোর্ড", students:"ছাত্রী তালিকা", register:"নতুন ছাত্রী নিবন্ধন",
+  fees:"ফি ও পেমেন্ট", electricity:"বিদ্যুৎ বিল", backup:"ব্যাকআপ / রিস্টোর"
+};
+document.getElementById('menu').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render(btn.dataset.tab);
+});
+function render(tab){
+  document.getElementById('pageTitle').textContent = TITLES[tab];
+  const c = document.getElementById('content');
+  if(tab==='dashboard') c.innerHTML = viewDashboard();
+  if(tab==='students') c.innerHTML = viewStudents();
+  if(tab==='register') c.innerHTML = viewRegister();
+  if(tab==='fees') c.innerHTML = viewFees();
+  if(tab==='electricity') c.innerHTML = viewElectricity();
+  if(tab==='backup') c.innerHTML = viewBackup();
+  attachHandlers(tab);
+}
+
+/* ============ ড্যাশবোর্ড ============ */
+function currentMonthKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function viewDashboard(){
+  const total = DB.students.length;
+  const active = DB.students.filter(s=>s.status!=='inactive').length;
+  const mKey = currentMonthKey();
+  const collectedThisMonth = DB.payments.filter(p=>p.monthKey===mKey).reduce((s,p)=>s+Number(p.amount),0);
+  const dueCount = DB.students.filter(s=>studentDueThisMonth(s) > 0).length;
+  const elecThis = DB.electricity.find(e=>e.monthKey===mKey);
+
+  return `
+  <div class="stat-grid">
+    <div class="stat-card"><div class="label">মোট ছাত্রী</div><div class="value">${total}</div></div>
+    <div class="stat-card"><div class="label">সক্রিয় ছাত্রী</div><div class="value">${active}</div></div>
+    <div class="stat-card gold"><div class="label">এই মাসে আদায়</div><div class="value">${fmtMoney(collectedThisMonth)}</div></div>
+    <div class="stat-card red"><div class="label">বকেয়া আছে এমন ছাত্রী</div><div class="value">${dueCount}</div></div>
+  </div>
+  <div class="card">
+    <h3>এই মাসের বিদ্যুৎ বিল (${BN_MONTHS[new Date().getMonth()]})</h3>
+    ${elecThis
+      ? `<p>বিল: <b>${fmtMoney(elecThis.amount)}</b> — অবস্থা: <span class="pill ${elecThis.paid?'paid':'due'}">${elecThis.paid?'পরিশোধিত':'বকেয়া'}</span></p>`
+      : `<p style="color:var(--muted)">এই মাসের বিদ্যুৎ বিল এখনো যোগ করা হয়নি। "বিদ্যুৎ বিল" ট্যাব থেকে যোগ করুন।</p>`}
+  </div>
+  <div class="card">
+    <h3>সাম্প্রতিক পেমেন্ট</h3>
+    ${recentPaymentsTable()}
+  </div>`;
+}
+function recentPaymentsTable(){
+  const rows = [...DB.payments].sort((a,b)=> b.date.localeCompare(a.date)).slice(0,8);
+  if(rows.length===0) return `<div class="empty">এখনো কোনো পেমেন্ট রেকর্ড নেই</div>`;
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>তারিখ</th><th>ছাত্রীর নাম</th><th>খাত</th><th>পরিমাণ</th></tr></thead><tbody>
+    ${rows.map(p=>{
+      const st = DB.students.find(s=>s.id===p.studentId);
+      return `<tr><td>${p.date}</td><td>${st?st.name:'—'}</td><td>${feeTypeLabel(p.type)}</td><td>${fmtMoney(p.amount)}</td></tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
+
+/* ============ ছাত্রী তালিকা ============ */
+function viewStudents(){
+  return `
+  <div class="card">
+    <div class="search-row">
+      <input id="searchBox" placeholder="নাম, পিতার নাম, মোবাইল বা রোল দিয়ে খুঁজুন...">
+      <select id="classFilter"><option value="">সকল জামাত</option>${classOptions()}</select>
+      <select id="statusFilter"><option value="">সকল অবস্থা</option><option value="active">সক্রিয়</option><option value="inactive">নিষ্ক্রিয়</option></select>
+      <button class="btn btn-primary btn-sm" onclick="render('register')">+ নতুন ছাত্রী</button>
+    </div>
+    <div id="studentTableWrap"></div>
+  </div>`;
+}
+function classOptions(){
+  const set = [...new Set(DB.students.map(s=>s.className).filter(Boolean))].sort();
+  return set.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+function studentDueThisMonth(s){
+  const mKey = currentMonthKey();
+  const paidThis = DB.payments.filter(p=>p.studentId===s.id && p.monthKey===mKey && p.type==='monthly').reduce((sum,p)=>sum+Number(p.amount),0);
+  const expected = Number(s.monthlyFee||0) + Number(s.boardingFee||0);
+  return Math.max(0, expected - paidThis);
+}
+function renderStudentTable(){
+  const q = (document.getElementById('searchBox')?.value||'').trim().toLowerCase();
+  const cls = document.getElementById('classFilter')?.value||'';
+  const st = document.getElementById('statusFilter')?.value||'';
+  let list = DB.students.filter(s=>{
+    if(cls && s.className!==cls) return false;
+    if(st && (s.status||'active')!==st) return false;
+    if(q){
+      const hay = [s.name,s.fatherName,s.mobile,s.roll].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const wrap = document.getElementById('studentTableWrap');
+  if(list.length===0){ wrap.innerHTML = `<div class="empty">কোনো ছাত্রী পাওয়া যায়নি</div>`; return; }
+  wrap.innerHTML = `<div class="table-wrap"><table><thead><tr>
+    <th>রোল</th><th>নাম</th><th>জামাত</th><th>পিতার নাম</th><th>মোবাইল</th><th>এই মাসের বকেয়া</th><th>অবস্থা</th><th>কার্যক্রম</th>
+  </tr></thead><tbody>
+  ${list.map(s=>{
+    const due = studentDueThisMonth(s);
+    return `<tr>
+      <td>${s.roll||'-'}</td>
+      <td>${s.name}</td>
+      <td>${s.className||'-'}</td>
+      <td>${s.fatherName||'-'}</td>
+      <td>${s.mobile||'-'}</td>
+      <td>${due>0?`<span class="pill due">${fmtMoney(due)}</span>`:`<span class="pill paid">পরিশোধিত</span>`}</td>
+      <td>${(s.status||'active')==='active'?'সক্রিয়':'নিষ্ক্রিয়'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openStudentDetail(${s.id})">বিস্তারিত</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">মুছুন</button>
+      </td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`;
+}
+function deleteStudent(id){
+  if(!confirm('আপনি কি নিশ্চিত এই ছাত্রীর তথ্য মুছে ফেলতে চান? এর পেমেন্ট ইতিহাসও মুছে যাবে।')) return;
+  DB.students = DB.students.filter(s=>s.id!==id);
+  DB.payments = DB.payments.filter(p=>p.studentId!==id);
+  saveDB(); toast('ছাত্রীর তথ্য মুছে ফেলা হয়েছে'); renderStudentTable();
+}
+function openStudentDetail(id){
+  const s = DB.students.find(x=>x.id===id);
+  if(!s) return;
+  const pays = DB.payments.filter(p=>p.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  openModal(`
+    <button class="close-x" onclick="closeModal()">✕</button>
+    <h3>${s.name}</h3>
+    <p><b>রোল:</b> ${s.roll||'-'} &nbsp; <b>জামাত:</b> ${s.className||'-'}</p>
+    <p><b>পিতার নাম:</b> ${s.fatherName||'-'}</p>
+    <p><b>মাতার নাম:</b> ${s.motherName||'-'}</p>
+    <p><b>ঠিকানা:</b> ${s.address||'-'}</p>
+    <p><b>মোবাইল:</b> ${s.mobile||'-'}</p>
+    <p><b>ভর্তির তারিখ:</b> ${s.admissionDate||'-'}</p>
+    <p><b>মাসিক বেতন:</b> ${fmtMoney(s.monthlyFee)} &nbsp; <b>বোর্ডিং ফি:</b> ${fmtMoney(s.boardingFee)}</p>
+    <h3 style="margin-top:18px;">পেমেন্ট ইতিহাস</h3>
+    ${pays.length? `<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>খাত</th><th>পরিমাণ</th></tr></thead><tbody>
+      ${pays.map(p=>`<tr><td>${p.date}</td><td>${feeTypeLabel(p.type)}</td><td>${fmtMoney(p.amount)}</td></tr>`).join('')}
+    </tbody></table></div>` : `<p style="color:var(--muted)">কোনো পেমেন্ট রেকর্ড নেই</p>`}
+    <div class="actions-row">
+      <button class="btn btn-primary btn-sm" onclick="closeModal(); render('fees'); setTimeout(()=>document.getElementById('paymentStudent').value='${id}',50);">পেমেন্ট যোগ করুন</button>
+    </div>
+  `);
+}
+
+/* ============ নতুন নিবন্ধন ============ */
+function viewRegister(){
+  return `
+  <div class="card">
+    <h3>নতুন ছাত্রী নিবন্ধন ফরম</h3>
+    <form id="registerForm">
+      <div class="form-grid">
+        <div class="field"><label>ছাত্রীর পূর্ণ নাম *</label><input name="name" required></div>
+        <div class="field"><label>রোল / নিবন্ধন নম্বর</label><input name="roll"></div>
+        <div class="field"><label>জামাত / শ্রেণি</label><input name="className" placeholder="যেমন: নাজেরা, হিফজ, দাখিল ১ম বর্ষ"></div>
+        <div class="field"><label>পিতার নাম</label><input name="fatherName"></div>
+        <div class="field"><label>মাতার নাম</label><input name="motherName"></div>
+        <div class="field"><label>মোবাইল নম্বর</label><input name="mobile" type="tel" placeholder="01XXXXXXXXX"></div>
+        <div class="field" style="grid-column:1/-1;"><label>ঠিকানা</label><textarea name="address" rows="2"></textarea></div>
+        <div class="field"><label>ভর্তির তারিখ</label><input name="admissionDate" type="date" value="${todayISO()}"></div>
+        <div class="field"><label>মাসিক বেতন (টাকা)</label><input name="monthlyFee" type="number" min="0" value="0"></div>
+        <div class="field"><label>বোর্ডিং ফি (টাকা)</label><input name="boardingFee" type="number" min="0" value="0"></div>
+        <div class="field"><label>ভর্তি ফি (একবার, টাকা)</label><input name="admissionFee" type="number" min="0" value="0"></div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">নিবন্ধন সম্পন্ন করুন</button>
+        <button type="reset" class="btn btn-outline">রিসেট</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ============ ফি ও পেমেন্ট ============ */
+function viewFees(){
+  const opts = DB.students.map(s=>`<option value="${s.id}">${s.name} — ${s.className||''} (রোল ${s.roll||'-'})</option>`).join('');
+  return `
+  <div class="card">
+    <h3>নতুন পেমেন্ট এন্ট্রি</h3>
+    ${DB.students.length===0? `<p style="color:var(--muted)">প্রথমে "নতুন নিবন্ধন" থেকে ছাত্রী যোগ করুন।</p>` : `
+    <form id="paymentForm">
+      <div class="form-grid">
+        <div class="field"><label>ছাত্রী নির্বাচন করুন *</label><select id="paymentStudent" name="studentId" required><option value="">-- নির্বাচন করুন --</option>${opts}</select></div>
+        <div class="field"><label>ফি এর ধরন *</label>
+          <select name="type" required>
+            <option value="monthly">মাসিক বেতন</option>
+            <option value="boarding">বোর্ডিং ফি</option>
+            <option value="admission">ভর্তি ফি</option>
+            <option value="exam">পরীক্ষার ফি</option>
+            <option value="other">অন্যান্য</option>
+          </select>
+        </div>
+        <div class="field"><label>যে মাসের জন্য</label><input type="month" name="monthKey" value="${currentMonthKey()}"></div>
+        <div class="field"><label>পরিমাণ (টাকা) *</label><input type="number" name="amount" min="0" required></div>
+        <div class="field"><label>তারিখ</label><input type="date" name="date" value="${todayISO()}"></div>
+        <div class="field" style="grid-column:1/-1;"><label>মন্তব্য</label><input name="note" placeholder="ঐচ্ছিক"></div>
+      </div>
+      <div class="actions-row"><button class="btn btn-primary" type="submit">পেমেন্ট যোগ করুন</button></div>
+    </form>`}
+  </div>
+  <div class="card">
+    <h3>সকল পেমেন্টের তালিকা</h3>
+    ${allPaymentsTable()}
+  </div>`;
+}
+function feeTypeLabel(t){
+  return {monthly:'মাসিক বেতন', boarding:'বোর্ডিং ফি', admission:'ভর্তি ফি', exam:'পরীক্ষার ফি', other:'অন্যান্য'}[t] || t;
+}
+function allPaymentsTable(){
+  const rows = [...DB.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  if(rows.length===0) return `<div class="empty">কোনো পেমেন্ট নেই</div>`;
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>তারিখ</th><th>ছাত্রী</th><th>খাত</th><th>মাস</th><th>পরিমাণ</th><th>মন্তব্য</th><th></th>
+  </tr></thead><tbody>
+  ${rows.map(p=>{
+    const s = DB.students.find(x=>x.id===p.studentId);
+    return `<tr>
+      <td>${p.date}</td><td>${s?s.name:'মুছে ফেলা হয়েছে'}</td><td>${feeTypeLabel(p.type)}</td>
+      <td>${p.monthKey||'-'}</td><td>${fmtMoney(p.amount)}</td><td>${p.note||'-'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deletePayment(${p.id})">মুছুন</button></td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`;
+}
+function deletePayment(id){
+  if(!confirm('এই পেমেন্ট এন্ট্রি মুছে ফেলতে চান?')) return;
+  DB.payments = DB.payments.filter(p=>p.id!==id);
+  saveDB(); toast('পেমেন্ট মুছে ফেলা হয়েছে'); render('fees');
+}
+
+/* ============ বিদ্যুৎ বিল ============ */
+function viewElectricity(){
+  return `
+  <div class="card">
+    <h3>নতুন বিদ্যুৎ বিল যোগ করুন</h3>
+    <form id="elecForm">
+      <div class="form-grid">
+        <div class="field"><label>যে মাসের বিল</label><input type="month" name="monthKey" value="${currentMonthKey()}" required></div>
+        <div class="field"><label>বিলের পরিমাণ (টাকা) *</label><input type="number" name="amount" min="0" required></div>
+        <div class="field"><label>মিটার / হিসাব নম্বর</label><input name="meterNo"></div>
+        <div class="field"><label>পরিশোধিত?</label>
+          <select name="paid"><option value="0">না, বকেয়া</option><option value="1">হ্যাঁ, পরিশোধিত</option></select>
+        </div>
+        <div class="field"><label>পরিশোধের তারিখ</label><input type="date" name="paidDate"></div>
+      </div>
+      <div class="actions-row"><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h3>বিদ্যুৎ বিলের ইতিহাস</h3>
+    ${elecTable()}
+  </div>`;
+}
+function elecTable(){
+  const rows = [...DB.electricity].sort((a,b)=>b.monthKey.localeCompare(a.monthKey));
+  if(rows.length===0) return `<div class="empty">কোনো রেকর্ড নেই</div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>মাস</th><th>পরিমাণ</th><th>মিটার নম্বর</th><th>অবস্থা</th><th></th></tr></thead><tbody>
+  ${rows.map(e=>`<tr>
+    <td>${e.monthKey}</td><td>${fmtMoney(e.amount)}</td><td>${e.meterNo||'-'}</td>
+    <td>${e.paid?`<span class="pill paid">পরিশোধিত (${e.paidDate||'-'})</span>`:`<span class="pill due">বকেয়া</span>`}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="deleteElec(${e.id})">মুছুন</button></td>
+  </tr>`).join('')}
+  </tbody></table></div>`;
+}
+function deleteElec(id){
+  if(!confirm('এই বিলের রেকর্ড মুছে ফেলতে চান?')) return;
+  DB.electricity = DB.electricity.filter(e=>e.id!==id);
+  saveDB(); toast('মুছে ফেলা হয়েছে'); render('electricity');
+}
+
+/* ============ ব্যাকআপ / রিস্টোর ============ */
+function viewBackup(){
+  return `
+  <div class="card">
+    <h3>ডেটা ব্যাকআপ নিন</h3>
+    <p style="color:var(--muted)">এই সিস্টেম আপনার ব্রাউজারে ডেটা সংরক্ষণ করে (localStorage)। ব্রাউজার ডেটা মুছে গেলে বা অন্য কম্পিউটারে কাজ করতে চাইলে নিয়মিত ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।</p>
+    <div class="actions-row">
+      <button class="btn btn-gold" onclick="downloadBackup()">⬇ ব্যাকআপ ডাউনলোড করুন (JSON)</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>ব্যাকআপ থেকে পুনরুদ্ধার করুন</h3>
+    <p style="color:var(--muted)">সতর্কতা: রিস্টোর করলে বর্তমান সকল ডেটা প্রতিস্থাপিত হবে।</p>
+    <input type="file" id="restoreFile" accept="application/json">
+    <div class="actions-row"><button class="btn btn-outline" onclick="restoreBackup()">রিস্টোর করুন</button></div>
+  </div>
+  <div class="card">
+    <h3>সম্পূর্ণ ডেটা মুছে ফেলুন</h3>
+    <div class="actions-row"><button class="btn btn-danger" onclick="wipeAll()">সব ডেটা মুছুন (Reset)</button></div>
+  </div>`;
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `madrasa-backup-${todayISO()}.json`;
+  a.click();
+}
+function restoreBackup(){
+  const file = document.getElementById('restoreFile').files[0];
+  if(!file){ toast('একটি ফাইল নির্বাচন করুন'); return; }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data.students || !data.payments) throw new Error('invalid');
+      DB = data; saveDB(); toast('ডেটা পুনরুদ্ধার হয়েছে'); render('dashboard');
+      document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+      document.querySelector('[data-tab="dashboard"]').classList.add('active');
+    }catch(err){ alert('ফাইলটি সঠিক নয়।'); }
+  };
+  reader.readAsText(file);
+}
+function wipeAll(){
+  if(!confirm('সত্যিই সব ডেটা মুছে ফেলতে চান? এটি অপরিবর্তনীয়!')) return;
+  if(!confirm('আরেকবার নিশ্চিত করুন — সব ছাত্রী, পেমেন্ট ও বিল রেকর্ড মুছে যাবে।')) return;
+  DB = { students: [], payments: [], electricity: [], seq: { student:1, payment:1, elec:1 } };
+  saveDB(); toast('সব ডেটা মুছে ফেলা হয়েছে'); render('dashboard');
+}
+
+/* ============ ফর্ম হ্যান্ডলার সংযুক্তি ============ */
+function attachHandlers(tab){
+  if(tab==='students'){
+    renderStudentTable();
+    document.getElementById('searchBox').addEventListener('input', renderStudentTable);
+    document.getElementById('classFilter').addEventListener('change', renderStudentTable);
+    document.getElementById('statusFilter').addEventListener('change', renderStudentTable);
+  }
+  if(tab==='register'){
+    document.getElementById('registerForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const s = Object.fromEntries(f.entries());
+      if(!s.name.trim()){ toast('নাম আবশ্যক'); return; }
+      s.id = nextId('student');
+      s.status = 'active';
+      DB.students.push(s);
+      const admissionFee = Number(s.admissionFee||0);
+      if(admissionFee>0){
+        DB.payments.push({id:nextId('payment'), studentId:s.id, type:'admission', amount:admissionFee, date: s.admissionDate||todayISO(), monthKey: currentMonthKey(), note:'ভর্তির সময় প্রদত্ত'});
+      }
+      saveDB();
+      toast(`"${s.name}" সফলভাবে নিবন্ধিত হয়েছে`);
+      e.target.reset();
+      document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+      document.querySelector('[data-tab="students"]').classList.add('active');
+      render('students');
+    });
+  }
+  if(tab==='fees' && DB.students.length>0){
+    document.getElementById('paymentForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const p = Object.fromEntries(f.entries());
+      if(!p.studentId){ toast('ছাত্রী নির্বাচন করুন'); return; }
+      p.id = nextId('payment');
+      p.studentId = Number(p.studentId);
+      p.amount = Number(p.amount);
+      DB.payments.push(p);
+      saveDB();
+      toast('পেমেন্ট সংরক্ষিত হয়েছে');
+      render('fees');
+    });
+  }
+  if(tab==='electricity'){
+    document.getElementById('elecForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const el = Object.fromEntries(f.entries());
+      el.id = nextId('elec');
+      el.amount = Number(el.amount);
+      el.paid = el.paid === '1';
+      DB.electricity.push(el);
+      saveDB();
+      toast('বিদ্যুৎ বিল সংরক্ষিত হয়েছে');
+      render('electricity');
+    });
+  }
+}
+
+/* ============ প্রথম রেন্ডার ============ */
+render('dashboard');
+</script>
+</body>
+</html>
